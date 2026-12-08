@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Навигатор профессионального самоопределения</title>
+<style>
+:root{
+  --accent:#4f46e5; --accent2:#7c3aed; --ink:#1e2233; --muted:#6b7280;
+  --bg:#f4f5fb; --card:#ffffff; --line:#e5e7eb; --ok:#059669; --warn:#d97706;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Segoe UI', Arial, sans-serif; background:var(--bg); color:var(--ink); line-height:1.6;}
+/* ШАПКА-ТИТУЛ */
+.hero{background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%); color:#fff; padding:64px 20px 72px; text-align:center;}
+.hero .kicker{letter-spacing:.18em; text-transform:uppercase; font-size:13px; opacity:.85; margin-bottom:14px;}
+.hero h1{font-size:clamp(28px,5vw,44px); max-width:900px; margin:0 auto 16px; font-weight:800;}
+.hero p.sub{max-width:640px; margin:0 auto; opacity:.92; font-size:17px;}
+.hero .authors{margin-top:26px; font-size:15px; opacity:.9;}
+/* ЛИПКОЕ МЕНЮ */
+nav.top{position:sticky; top:0; z-index:50; background:#fff; box-shadow:0 2px 10px rgba(30,34,51,.08);}
+nav.top .wrap{max-width:1080px; margin:0 auto; padding:10px 16px; display:flex; flex-wrap:wrap; gap:4px;}
+nav.top a{color:var(--ink); text-decoration:none; font-size:13.5px; padding:6px 11px; border-radius:20px; white-space:nowrap;}
+nav.top a:hover{background:#eef0ff; color:var(--accent);}
+/* КОНТЕНТ */
+main{max-width:1080px; margin:0 auto; padding:36px 18px 60px;}
+section{background:var(--card); border-radius:16px; box-shadow:0 1px 4px rgba(30,34,51,.07); padding:34px 30px; margin-bottom:28px;}
+.secnum{display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%;
+  background:var(--accent); color:#fff; font-weight:700; margin-right:12px; vertical-align:middle; font-size:16px;}
+h2{font-size:26px; margin-bottom:18px; display:flex; align-items:center;}
+h3{font-size:19px; margin:22px 0 10px; color:var(--accent2);}
+p{margin-bottom:12px;}
+ul,ol{margin:0 0 14px 22px;}
+li{margin-bottom:6px;}
+.small{font-size:13.5px; color:var(--muted);}
+.note{background:#eef0ff; border-left:4px solid var(--accent); border-radius:0 10px 10px 0; padding:12px 16px; margin:14px 0; font-size:14.5px;}
+.warnnote{background:#fff7ed; border-left:4px solid var(--warn); border-radius:0 10px 10px 0; padding:12px 16px; margin:14px 0; font-size:14.5px;}
+/* ЧЕК-ЛИСТ */
+.check{list-style:none; margin:16px 0;}
+.check li{background:#f8f9ff; border:1px solid var(--line); border-radius:12px; padding:14px 16px 14px 52px; margin-bottom:10px; position:relative; cursor:pointer; user-select:none; transition:.15s;}
+.check li::before{content:''; position:absolute; left:16px; top:15px; width:22px; height:22px; border:2px solid var(--accent); border-radius:6px; background:#fff; transition:.15s;}
+.check li.done{background:#ecfdf5; border-color:#a7f3d0;}
+.check li.done::before{background:var(--accent); border-color:var(--accent);}
+.check li.done::after{content:'✓'; position:absolute; left:19px; top:11px; color:#fff; font-weight:800; font-size:15px;}
+.check li.done span{text-decoration:line-through; color:var(--muted);}
+#checkCounter{font-weight:700; color:var(--accent); margin-top:8px;}
+/* ТАБЛИЦЫ */
+table{width:100%; border-collapse:collapse; margin:14px 0 18px; font-size:14.5px;}
+th{background:#eef0ff; color:var(--ink); text-align:left; padding:10px 12px; border:1px solid var(--line);}
+td{border:1px solid var(--line); padding:10px 12px; vertical-align:top;}
+td[contenteditable]{background:#fffdf5;}
+td[contenteditable]:focus{outline:2px solid var(--accent); outline-offset:-2px; background:#fff;}
+tr:nth-child(even) td[contenteditable]{background:#fbf9ef;}
+/* КАРТА ПРОФЕССИЙ */
+.typehead{margin:30px 0 14px; display:flex; align-items:center; gap:12px;}
+.typehead .tag{background:var(--accent2); color:#fff; font-size:13px; font-weight:700; padding:6px 14px; border-radius:20px; white-space:nowrap;}
+.typehead .line{flex:1; height:1px; background:var(--line);}
+.profcard{border:1px solid var(--line); border-radius:14px; margin-bottom:14px; overflow:hidden; background:#fff;}
+.profcard summary{display:flex; align-items:center; gap:14px; padding:14px 18px; cursor:pointer; list-style:none; font-weight:700; font-size:16.5px;}
+.profcard summary::-webkit-details-marker{display:none;}
+.profcard summary:hover{background:#f8f9ff;}
+.pic{flex:none; width:58px; height:58px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:30px; box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);}
+.p1{background:linear-gradient(135deg,#d1fae5,#6ee7b7);} .p2{background:linear-gradient(135deg,#e0e7ff,#93c5fd);}
+.p3{background:linear-gradient(135deg,#ffe4e6,#fda4af);} .p4{background:linear-gradient(135deg,#fef3c7,#fcd34d);}
+.p5{background:linear-gradient(135deg,#ede9fe,#c4b5fd);}
+.chev{margin-left:auto; color:var(--muted); font-size:18px; transition:.2s;}
+.profcard[open] .chev{transform:rotate(90deg);}
+.profbody{padding:4px 20px 18px; border-top:1px dashed var(--line); font-size:14.5px;}
+.profbody p{margin:10px 0 0;}
+.profbody b{color:var(--accent2);}
+.mvs{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
+.mvs div{border-radius:10px; padding:10px 14px; font-size:13.5px;}
+.mvs .myth{background:#fff1f2; border:1px solid #fecdd3;}
+.mvs .real{background:#ecfdf5; border:1px solid #a7f3d0;}
+.mvs b{display:block; margin-bottom:4px;}
+/* АЛГОРИТМ */
+.step{display:flex; gap:16px; margin-bottom:18px;}
+.step .num{flex:none; width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-weight:800; font-size:19px; display:flex; align-items:center; justify-content:center;}
+.step .num span{transform:translateY(1px);}
+.step .txt h4{font-size:17px; margin-bottom:4px;}
+.step .txt p{margin:0; font-size:14.5px; color:#374151;}
+/* РЕСУРСЫ */
+.res{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin-top:14px;}
+.res div{background:#f8f9ff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; font-size:14px;}
+.res b{display:block; color:var(--accent2); margin-bottom:4px;}
+footer{max-width:1080px; margin:0 auto 40px; padding:0 18px; text-align:center; font-size:13.5px; color:var(--muted);}
+@media(max-width:640px){
+  section{padding:24px 18px;}
+  .mvs{grid-template-columns:1fr;}
+  .step{flex-direction:column; gap:8px;}
+}
+/* ПЕЧАТЬ */
+@media print{
+  nav.top,.chev{display:none;}
+  body{background:#fff;}
+  section{box-shadow:none; border:1px solid #ddd; page-break-inside:avoid;}
+  .hero{background:#312e81 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="kicker">Практикум для девятиклассников</div>
+  <h1>Навигатор профессионального самоопределения</h1>
+  <p class="sub">Рабочий блокнот для тех, кто выбирает будущую профессию: тесты-подсказки, карта профессий, алгоритм решения и актуальные баллы ЕГЭ.</p>
+  <div class="authors">Подготовили: Кусаинова Полина, Бархатова Валерия</div>
+</header>
+
+<nav class="top">
+  <div class="wrap">
+    <a href="#s1">О навигаторе</a>
+    <a href="#s2">7 вопросов</a>
+    <a href="#s3">Кто я</a>
+    <a href="#s4">Типы профессий</a>
+    <a href="#s5">Карта профессий</a>
+    <a href="#s6">Алгоритм выбора</a>
+    <a href="#s7">Мифы и ошибки</a>
+    <a href="#s8">Куда поступать</a>
+    <a href="#s9">Баллы ЕГЭ</a>
+    <a href="#s10">Полезные ресурсы</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="s1">
+  <h2><span class="secnum">1</span>О навигаторе</h2>
+  <p>Этот навигатор — рабочий инструмент. Он не скажет вам, кем стать, зато поможет <b>системно</b> пройти путь от «не знаю, чего хочу» до «понимаю свои сильные стороны, знаю 3–5 конкретных профессий и план их проверки».</p>
+  <p>Заполняйте таблицы прямо на экране — они сохраняются в вашем браузере. Распечатать страницы можно кнопкой печати браузера: текстовый вариант останется аккуратным, без меню и кнопок.</p>
+  <div class="note">Важно: выбор профессии — это не «один раз и навсегда». Современный человек в среднем меняет направление карьеры 3–5 раз. Навигатор учит именно <b>навыку выбора</b>, а не угадыванию единственно верного ответа.</div>
+</section>
+
+<section id="s2">
+  <h2><span class="secnum">2</span>Чек-лист: 7 вопросов перед выбором</h2>
+  <p>Отмечайте пункты, с которыми вы уже разобрались. Прогресс сохраняется в браузере даже после закрытия страницы.</p>
+  <ul class="check" id="checklist">
+    <li><span>Я знаю свои сильные предметы и результаты, а не «примерные догадки»</span></li>
+    <li><span>Я могу назвать минимум три профессии, которые мне интересны</span></li>
+    <li><span>Я знаю, чем на самом деле занимаются люди в этих профессиях (видел/разговаривал/смотрел день из жизни)</span></li>
+    <li><span>Я понимаю, где можно выучиться на эти профессии и какие нужны экзамены</span></li>
+    <li><span>Я представляю, какой образ жизни связан с профессией (график, режим, общение, поездки)</span></li>
+    <li><span>Я обсудил(а) выбор с родителями или классным руководителем</span></li>
+    <li><span>У меня есть план проверки: курс, кружок, проба деятельности или стажировка</span></li>
+  </ul>
+  <p id="checkCounter">Отмечено 0 из 7</p>
+  <div class="warnnote">Если отмечено меньше половины — это нормально. Значит, следующие разделы как раз помогут закрыть пробелы. Начните с раздела «Кто я».</div>
+</section>
+
+<section id="s3">
+  <h2><span class="secnum">3</span>«Кто я»: таблица самоанализа</h2>
+  <p>Заполните три блока честно и конкретно. Не пишите «всё могу» — разложите по полочкам: способности, интересы, ценности. Таблицу можно редактировать прямо в браузере и печатать.</p>
+  <table>
+    <tr><th style="width:26%">Блок</th><th>Вопрос себе</th><th style="width:38%">Мой ответ</th></tr>
+    <tr><td><b>Способности</b></td><td>Какие предметы даются легко? В чём меня хвалят учителя и одноклассники?</td><td contenteditable="true"></td></tr>
+    <tr><td><b>Интересы</b></td><td>О чём я могу говорить часами? Что смотрю и читаю по собственному желанию?</td><td contenteditable="true"></td></tr>
+    <tr><td><b>Ценности</b></td><td>Что важнее всего в будущей работе: доход, стабильность, творчество, помощь людям, свобода?</td><td contenteditable="true"></td></tr>
+    <tr><td><b>Состояние здоровья</b></td><td>Есть ли ограничения (зрение, слух, осанка и т. п.) для какой-то деятельности?</td><td contenteditable="true"></td></tr>
+    <tr><td><b>Условия работы</b></td><td>Какой режим мне подходит: в офисе, разъездной, удалённый, сменный?</td><td contenteditable="true"></td></tr>
+    <tr><td><b>Итог</b></td><td>Три профессии, которые я хочу проверить в ближайший месяц:</td><td contenteditable="true"></td></tr>
+  </table>
+</section>
+
+<section id="s4">
+  <h2><span class="secnum">4</span>Пять типов профессий по Климову</h2>
+  <p>Все профессии удобно делить по тому, <b>с чем работает человек</b>. Это классика профориентации Е. А. Климова, и она до сих пор — самый простой способ навести порядок в голове.</p>
+  <ul>
+    <li><b>«Человек — природа»</b> — работа с живой природой: животные, растения, экология.</li>
+    <li><b>«Человек — техника»</b> — машины, механизмы, электроника, программы.</li>
+    <li><b>«Человек — человек»</b> — общение, обучение, лечение, обслуживание людей.</li>
+    <li><b>«Человек — знаковая система»</b> — цифры, тексты, документы, код, языки.</li>
+    <li><b>«Человек — художественный образ»</b> — дизайн, музыка, кино, архитектура.</li>
+  </ul>
+  <div class="note">Совет: найдите свой тип в карте профессий ниже и начните изучение с него — это резко сузит поиск.</div>
+</section>
+
+<section id="s5">
+  <h2><span class="secnum">5</span>Карта профессий: 15 карточек</h2>
+  <p>Нажмите на карточку — раскроется подробность: чем занимается, какие предметы нужны, где учиться и проверка «миф vs реальность».</p>
+
+  <div class="typehead"><span class="tag">Человек — природа</span><div class="line"></div></div>
+
+  <details class="profcard"><summary><span class="pic p1">🩺</span>Ветеринар<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> лечит животных, проводит вакцинацию, диагностику и операции, консультирует владельцев, работает в клиниках и на животноводческих фермах.</p>
+    <p><b>Предметы:</b> биология, химия (обязательны для поступления), важны уверенные руки и стрессоустойчивость.</p>
+    <p><b>Где учиться:</b> аграрные и ветеринарные вузы и академии, специалитет «Ветеринария».</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>Это только милые котики и собачки.</div><div class="real"><b>Реальность</b>Жёсткий график, ночные дежурства и тяжёлые случаи — обычная часть работы.</div></div>
+  </div></details>
+
+  <details class="profcard"><summary><span class="pic p1">🌱</span>Агроном<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> планирует и контролирует выращивание культур: севооборот, защита растений, урожайность, работа с техникой и погодой.</p>
+    <p><b>Предметы:</b> биология, химия, математика; пригодится знание современных агротехнологий и дронов.</p>
+    <p><b>Где учиться:</b> аграрные университеты, институты и колледжи по направлениям «Агрономия», «Садоводство».</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>Агроном — это «вечно в грязи с лопатой».</div><div class="real"><b>Реальность</b>Современный агроном управляет дронами и агросистемами с планшета, зарплаты в отрасли заметно выросли.</div></div>
+  </div></details>
+
+  <details class="profcard"><summary><span class="pic p1">🌍</span>Эколог<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> оценивает влияние производств на природу, проводит замеры и экспертизы, разрабатывает природоохранные меры, ведёт отчётность предприятий.</p>
+    <p><b>Предметы:</b> биология, химия, география, математика.</p>
+    <p><b>Где учиться:</b> экологические факультеты университетов и вузы природообустройства.</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>Работа — одни протесты и плакаты.</div><div class="real"><b>Реальность</b>Это инженерная и экспертная работа: анализы, документы, лаборатории, выезды на объекты.</div></div>
+  </div></details>
+
+  <div class="typehead"><span class="tag">Человек — техника</span><div class="line"></div></div>
+
+  <details class="profcard"><summary><span class="pic p2">⚙️</span>Инженер<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> проектирует и улучшает технику, оборудование, производственные процессы; в России сейчас острый дефицит инженеров — это влияет на зарплаты.</p>
+    <p><b>Предметы:</b> математика и физика (обязательны), информатика; техническое мышление и черчение.</p>
+    <p><b>Где учиться:</b> технические университеты и политехнические вузы; стартовать можно в колледже по «Мехатронике» или «Сварке».</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>Инженер всю день крутит гайки.</div><div class="real"><b>Реальность</b>Большая часть работы — расчёты, САПР-проектирование и документация на компьютере.</div></div>
+  </div></details>
+
+  <details class="profcard"><summary><span class="pic p2">🔧</span>Автомеханик<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> диагностирует и ремонтирует автомобили, работает с электроникой и двигателями, в последние годы всё чаще — с электромобилями.</p>
+    <p><b>Предметы:</b> физика, черчение; главное — практика и руки.</p>
+    <p><b>Где учиться:</b> колледжи и техникумы по направлениям «Техническое обслуживание и ремонт автомобильного транспорта».</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>Это невостребованная «грязная» работа.</div><div class="real"><b>Реальность</b>Хорошие диагносты и автоэлектрики зарабатывают больше многих офисных специалистов и выбирают себе график сами.</div></div>
+  </div></details>
+
+  <details class="profcard"><summary><span class="pic p2">💻</span>Программист<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> пишет и тестирует код, разрабатывает сайты, приложения, игры и системы автоматизации; работать можно из любого города.</p>
+    <p><b>Предметы:</b> информатика, математика; английский — почти обязателен.</p>
+    <p><b>Где учиться:</b> вузы (ИТ-факультеты), колледжи по «Информационным системам», плюс онлайн-школы и олимпиадные курсы.</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>Это «лёгкие деньги за пару лет на курсах».</div><div class="real"><b>Реальность</b>Без системной учёбы и постоянного обучения конкуренция съест новичка за год: рынок уже не такой «голодный».</div></div>
+  </div></details>
+
+  <div class="typehead"><span class="tag">Человек — человек</span><div class="line"></div></div>
+
+  <details class="profcard"><summary><span class="pic p3">🧑‍⚕️</span>Врач<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> диагностирует и лечит заболевания, ведёт пациентов, работает в поликлиниках, больницах, скорой помощи.</p>
+    <p><b>Предметы:</b> биология, химия (обязательны), русский.</p>
+    <p><b>Где учиться:</b> медицинские вузы (специалитет 6+ лет) и далее ординатура.</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>Главное — хорошие оценки по биологии.</div><div class="real"><b>Реальность</b>Решают выносливость, умение общаться с разными людьми и готовность учиться всю жизнь.</div></div>
+  </div></details>
+
+  <details class="profcard"><summary><span class="pic p3">📚</span>Учитель<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> обучает и воспитывает школьников, готовит уроки и материалы, работает с классом и родителями; в последние годы в стране введены новые статусы и повышенные ставки для педагогов.</p>
+    <p><b>Предметы:</b> профильные предметы по специальности (математика, русский, история и т. д.), педагогика.</p>
+    <p><b>Где учиться:</b> педагогические университеты и институты; можно начать с колледжа «Преподавание в начальных классах».</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>Это «три месяца каникул и уроки до обеда».</div><div class="real"><b>Реальность</b>Подготовка уроков, проверка тетрадей, классное руководство и отчётность — значительная часть времени.</div></div>
+  </div></details>
+
+  <details class="profcard"><summary><span class="pic p3">🗣️</span>HR-менеджер<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> ищет и отбирает сотрудников, проводит собеседования, выстраивает обучение и атмосферу в коллективе.</p>
+    <p><b>Предметы:</b> русский, обществознание; важны психология и умение общаться.</p>
+    <p><b>Где учиться:</b> вузы по «Управлению персоналом», «Социологии», «Психологии».</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>HR «всего лишь проводит собеседования».</div><div class="real"><b>Реальность</b>Это сложная работа с людьми, цифрами, законами о труде и корпоративной культурой.</div></div>
+  </div></details>
+
+  <div class="typehead"><span class="tag">Человек — знаковая система</span><div class="line"></div></div>
+
+  <details class="profcard"><summary><span class="pic p4">📊</span>Бухгалтер<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> ведёт учёт финансов компании, составляет отчётность, работает с налогами и цифровыми сервисами.</p>
+    <p><b>Предметы:</b> математика, обществознание; внимательность и порядок в цифрах.</p>
+    <p><b>Где учиться:</b> колледжи по «Экономике и бухгалтерскому учёту», вузы по «Экономике».</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>Профессия скоро исчезнет из-за автоматизации.</div><div class="real"><b>Реальность</b>Программы помогают, но ответственность за отчётность и решения остаётся за человеком.</div></div>
+  </div></details>
+
+  <details class="profcard"><summary><span class="pic p4">⚖️</span>Юрист<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> консультирует по праву, готовит документы и договоры, защищает интересы в суде, работает в компаниях и госорганах.</p>
+    <p><b>Предметы:</b> обществознание, русский, история.</p>
+    <p><b>Где учиться:</b> юридические факультеты университетов; важен опыт практики уже со студенческих лет.</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>Все юристы зарабатывают миллионы.</div><div class="real"><b>Реальность</b>Доход сильно зависит от специализации, региона и опыта; стартовать часто сложнее, чем кажется.</div></div>
+  </div></details>
+
+  <details class="profcard"><summary><span class="pic p4">🌐</span>Переводчик<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> переводит тексты и устную речь, работает в бизнесе, туризме, науке; всё чаще специализируется на узких областях (юрист-лингвист, медицинский переводчик).</p>
+    <p><b>Предметы:</b> иностранный язык, русский, литература.</p>
+    <p><b>Где учиться:</b> лингвистические факультеты и институты международных отношений.</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>Переводчики больше не нужны — есть нейросети.</div><div class="real"><b>Реальность</b>Машинный перевод берёт рутину, но контроль, смысловые и культурные тонкости остаются за специалистом.</div></div>
+  </div></details>
+
+  <div class="typehead"><span class="tag">Человек — художественный образ</span><div class="line"></div></div>
+
+  <details class="profcard"><summary><span class="pic p5">🎨</span>Дизайнер<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> создаёт визуальные решения: логотипы, интерфейсы, упаковку, рекламу; работает в студиях и на фрилансе.</p>
+    <p><b>Предметы:</b> на многие направления нужен портфолио-тест, а не ЕГЭ по рисунку; полезны русский и информатика.</p>
+    <p><b>Где учиться:</b> вузы дизайна, колледжи, плюс мощная онлайн-подготовка портфолио.</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>Дизайнер «просто красиво рисует».</div><div class="real"><b>Реальность</b>Дизайн — это решение задач бизнеса и пользователя, а не только «красиво».</div></div>
+  </div></details>
+
+  <details class="profcard"><summary><span class="pic p5">🏙️</span>Архитектор<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> проектирует здания и пространства, готовит чертежи и 3D-модели, согласует проекты с заказчиками и надзором.</p>
+    <p><b>Предметы:</b> математика, русский; плюс творческий экзамен (рисунок) в профильных вузах.</p>
+    <p><b>Где учиться:</b> архитектурные и строительные вузы, специалитет «Архитектура».</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>Архитектор только «рисует красивые дома».</div><div class="real"><b>Реальность</b>Нормы, расчёты, согласования и сроки занимают не меньше времени, чем творчество.</div></div>
+  </div></details>
+
+  <details class="profcard"><summary><span class="pic p5">🎬</span>Видеомонтажёр<span class="chev">›</span></summary><div class="profbody">
+    <p><b>Чем занимается:</b> монтирует видео для блогеров, брендов и медиа, работает со звуком, графикой и цветом; часто на удалёнке.</p>
+    <p><b>Предметы:</b> строгих требований к ЕГЭ нет — решают портфолио и практика; полезны русский и информатика.</p>
+    <p><b>Где учиться:</b> колледжи по «Рекламе и медиапроизводству», вузы по «Медиакоммуникациям», плюс онлайн-школы.</p>
+    <div class="mvs"><div class="myth"><b>Миф</b>Это «хобби, а не работа».</div><div class="real"><b>Реальность</b>Рынок контента огромен: видео нужны каждому бренду, сроки и правки — часть профессии.</div></div>
+  </div></details>
+
+</section>
+
+<section id="s6">
+  <h2><span class="secnum">6</span>Алгоритм выбора: 4 шага</h2>
+  <div class="step"><div class="num">1</div><div class="txt"><h4>Собрать информацию о себе</h4><p>Пройдите таблицу «Кто я» и один-два профориентационных теста (раздел «Полезные ресурсы»). Выпишите повторяющиеся направления.</p></div></div>
+  <div class="step"><div class="num">2</div><div class="txt"><h4>Изучить профессии изнутри</h4><p>Для каждой из 3–5 профессий найдите «день из жизни», поговорите с представителем, посмотрите реальные задачи. Отдельно узнайте про рынок труда своего региона.</p></div></div>
+  <div class="step"><div class="num">3</div><div class="txt"><h4>Спланировать обучение</h4><p>Выберите 2–3 учебных заведения, выясните экзамены, проходные баллы прошлых лет и платные/бесплатные места. Проверьте себя по таблице баллов ЕГЭ ниже.</p></div></div>
+  <div class="step"><div class="num">4</div><div class="txt"><h4>Сделать пробу</h4><p>Курс, кружок, проект, стажировка или волонтёрство — минимальная «примерка» профессии до экзаменов. Она экономит годы, если выбор вдруг не подошёл.</p></div></div>
+  <h3>План проверки профессии (заполняется на экране)</h3>
+  <table>
+    <tr><th style="width:34%">Профессия</th><th>Что я сделаю в течение месяца</th><th>Срок</th></tr>
+    <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+    <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+    <tr><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+  </table>
+</section>
+
+<section id="s7">
+  <h2><span class="secnum">7</span>Мифы и ошибки при выборе</h2>
+  <table>
+    <tr><th style="width:40%">Миф</th><th>Как на самом деле</th></tr>
+    <tr><td>«Выбор делается один раз и навсегда»</td><td>Профессию можно и нужно менять: магистратура, курсы, смена сферы — нормальный путь.</td></tr>
+    <tr><td>«Престижная профессия — автоматически хорошая»</td><td>Престиж устаревает, а «непрестижные» рабочие и инженерные специальности сейчас дефицитны и хорошо оплачиваются.</td></tr>
+    <tr><td>«Куда говорят родители, туда и надо»</td><td>Родительский опыт ценен, но за вами жить в этой профессии. Ищите компромисс через факты, а не через спор.</td></tr>
+    <tr><td>«Тест скажет, кем мне быть»</td><td>Тест лишь подсказывает направление. Решение принимает человек после проб и размышлений.</td></tr>
+    <tr><td>«У меня нет таланта — значит, путь закрыт»</td><td>Талант — это навык плюс время. Начинать можно с нуля в любом возрасте.</td></tr>
+  </table>
+</section>
+
+<section id="s8">
+  <h2><span class="secnum">8</span>Куда поступать: вуз, колледж или работа</h2>
+  <ul>
+    <li><b>Вуз (бакалавриат/специалитет)</b> — для профессий с обязательной теоретической базой (медицина, инженерия, право, наука). Плюс: диплом, глубокая подготовка. Минус: 4–6 лет и вступительные экзамены.</li>
+    <li><b>Колледж (СПО)</b> — рабочие и прикладные специальности после 9 или 11 класса. Плюс: быстрая профессия и ранняя практика. Минус: для части специальностей вуз потом всё равно нужен.</li>
+    <li><b>Курсы и самообучение</b> — ИТ, дизайн, медиа. Плюс: скорость и стоимость. Минус: дисциплина нужна самому, а часть профессий так не освоить.</li>
+    <li><b>Работа / предпринимательство</b> — для тех, у кого уже есть навык и понимание рынка.</li>
+  </ul>
+  <div class="note">Комбинации разрешены: колледж → вуз → курсы — это нормальный маршрут, а не «отступление».</div>
+</section>
+
+<section id="s9">
+  <h2><span class="secnum">9</span>Минимальные баллы ЕГЭ 2026/27</h2>
+  <div class="warnnote">Это <b>порог для подачи документов в вузы</b>, а не гарантия поступления. Реальные проходные баллы популярных направлений часто в 1,5–2 раза выше — проверяйте на сайтах конкретных вузов.</div>
+  <table>
+    <tr><th>Предмет</th><th>Минимальный балл</th></tr>
+    <tr><td>Русский язык</td><td>40</td></tr>
+    <tr><td>Математика (профиль)</td><td>39</td></tr>
+    <tr><td>Физика</td><td>39</td></tr>
+    <tr><td>Обществознание</td><td>45</td></tr>
+    <tr><td>История</td><td>36</td></tr>
+    <tr><td>Информатика</td><td>44</td></tr>
+    <tr><td>Биология</td><td>39</td></tr>
+    <tr><td>Химия</td><td>39</td></tr>
+    <tr><td>География</td><td>40</td></tr>
+    <tr><td>Литература</td><td>40</td></tr>
+    <tr><td>Иностранный язык</td><td>30</td></tr>
+  </table>
+  <p class="small">Значения — минимальные пороги Рособрнадзора/Минобрнауки для поступления в вузы; сверяйте с официальными приказами на момент подачи документов.</p>
+</section>
+
+<section id="s10">
+  <h2><span class="secnum">10</span>Полезные ресурсы</h2>
+  <div class="res">
+    <div><b>Билет в будущее</b>Бесплатный всероссийский проект: профориентационные тесты и пробы деятельности для школьников.</div>
+    <div><b>Россия — мои горизонты</b>Государственная платформа мероприятий и конкурсов, в том числе профориентационных.</div>
+    <div><b>Атлас новых профессий</b>Подборка профессий будущего с описанием навыков — для тех, кто смотрит вперёд.</div>
+    <div><b>Сайты вузов и колледжей</b>Правила приёма, проходные баллы прошлых лет и списки экзаменов — только на официальных сайтах учебных заведений.</div>
+  </div>
+  <p class="small">Ссылки на актуальные сервисы лучше добавить отдельно: порталы регулярно обновляются, а прямые адреса в файле могут устареть.</p>
+</section>
+
+</main>
+
+<footer>Навигатор профессионального самоопределения — Кусаинова Полина, Бархатова Валерия</footer>
+
+<script>
+// Чек-лист с сохранением
+const items = document.querySelectorAll('#checklist li');
+const KEY = 'navigator_checklist_v1';
+let saved = {};
+try{ saved = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){}
+items.forEach((li,i)=>{
+  if(saved[i]) li.classList.add('done');
+  li.addEventListener('click',()=>{
+    li.classList.toggle('done');
+    saved[i] = li.classList.contains('done');
+    localStorage.setItem(KEY, JSON.stringify(saved));
+    updateCounter();
+  });
+});
+function updateCounter(){
+  const n = document.querySelectorAll('#checklist li.done').length;
+  document.getElementById('checkCounter').textContent = 'Отмечено ' + n + ' из 7';
+}
+updateCounter();
+
+// Плавная прокрутка с учётом липкого меню
+document.querySelectorAll('nav.top a').forEach(a=>{
+  a.addEventListener('click', e=>{
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    window.scrollTo({top: t.getBoundingClientRect().top + window.scrollY - 60, behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
